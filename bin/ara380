@@ -1,0 +1,18 @@
+#!/bin/sh
+# ARA 380 — Teoria dos leilões em Factor.
+# Localiza o Factor: $FACTOR_BIN, ~/factor-ara380/factor ou "factor" do PATH.
+# Atenção: /usr/bin/factor do coreutils NÃO é a linguagem Factor.
+set -eu
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+if [ -n "${FACTOR_BIN:-}" ]; then
+    FACTOR=$FACTOR_BIN
+elif [ -n "${HOME:-}" ] && [ -x "$HOME/factor-ara380/factor" ]; then
+    FACTOR=$HOME/factor-ara380/factor
+elif [ -x /home/hatch/factor-ara380/factor ]; then
+    FACTOR=/home/hatch/factor-ara380/factor
+elif [ -x "$DIR/factor/factor" ]; then
+    FACTOR=$DIR/factor/factor
+else
+    FACTOR=factor
+fi
+exec "$FACTOR" "$DIR/src/ara380.factor" "$@"
