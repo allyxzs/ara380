@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Factor 0.100 (release oficial)
+        run: |
+          curl -sL -o /tmp/factor.tar.gz \
+            https://github.com/factor/factor/releases/download/0.100/factor-linux-x86-64-0.100.tar.gz
+          mkdir -p "$HOME/factor-ara380"
+          tar xzf /tmp/factor.tar.gz -C "$HOME/factor-ara380" \
+            --strip-components=1 --no-same-owner
+          "$HOME/factor-ara380/factor" -e='"Factor ok" print'
+      - name: Testes
+        run: |
+          chmod +x bin/ara380
+          ./bin/ara380 --version
+          sh tests/testes.sh
+      - name: Gráfico determinístico
+        run: |
+          ./bin/ara380 grafico > assets/grafico.svg
+          git diff --exit-code assets/grafico.svg
